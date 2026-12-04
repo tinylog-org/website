@@ -20,5 +20,4 @@ jobs:
       - name: Check Links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --include-fragments --max-concurrency 2 --accept '100..=103,200..=299,403,429' --exclude '^https://github.com\/tinylog-org\/website\/blob\/(\w+)/src/(pages|posts)/' ${{ env.PAGES }}
-          token: ${{ secrets.LINK_CHECK_TOKEN }}
+          args: --no-progress --include-fragments --max-concurrency 2 --accept '100..=103,200..=299,403,429' ${{ env.PAGES }}
