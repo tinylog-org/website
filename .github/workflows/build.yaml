@@ -47,6 +47,8 @@ jobs:
 
       - name: Build Website
         run: npm run astro:build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate API Documentation
         run: |
