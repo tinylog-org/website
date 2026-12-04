@@ -1,59 +1,72 @@
 import { create } from 'flat-cache'
 
-const fetchCache = new Map<string, Promise<Response>>()
+const filePromiseCache = new Map<string, Promise<string>>()
+const jsonPromiseCache = new Map<string, Promise<unknown>>()
 const fileCache = create({ cacheDir: './.cache', cacheId: 'file-cache', ttl: 5 * 60 * 1000 })
 const jsonCache = create({ cacheDir: './.cache', cacheId: 'json-cache', ttl: 5 * 60 * 1000 })
 
-export async function fetchFile(url: string) {
-    const storedPromise = fetchCache.get(url)
-    if (storedPromise) await storedPromise
+export function fetchFile(url: string): Promise<string> {
+    const cached = fileCache.get(url)
+    if (cached !== undefined) {
+        return Promise.resolve(cached as string)
+    }
 
-    let content = fileCache.get(url)
+    const existingPromise = filePromiseCache.get(url)
+    if (existingPromise) {
+        return existingPromise
+    }
 
-    if (content === undefined) {
-        const newPromise = fetch(url)
-        fetchCache.set(url, newPromise)
-
-        const response = await newPromise
-        content = await response.text()
-
-        if (!response.ok) {
-            throw new Error(`Failed to fetch ${url}: ${response.statusText}`)
-        }
-
+    const promise = (async () => {
+        const response = await fetch(url, { headers: createHeaders() })
+        const content = await response.text()
         fileCache.set(url, content)
         fileCache.save()
-    }
+        return content
+    })()
 
-    return content as string
+    promise.catch(() => filePromiseCache.delete(url))
+    filePromiseCache.set(url, promise)
+    return promise
 }
 
-export async function fetchJson<T extends object>(url: string) {
-    const storedPromise = fetchCache.get(url)
-    if (storedPromise) await storedPromise
-
-    let content = jsonCache.get(url)
-
-    if (content === undefined) {
-        const newPromise = fetch(url)
-        fetchCache.set(url, newPromise)
-
-        const response = await newPromise
-        content = await response.json() as object
-
-        if (!response.ok) {
-            throw new Error(`Failed to fetch ${url}: ${response.statusText}`)
-        }
-
-        jsonCache.set(url, content)
-        jsonCache.save()
+export function fetchJson<T extends object>(url: string): Promise<T> {
+    const cached = jsonCache.get(url)
+    if (cached !== undefined) {
+        return Promise.resolve(cached as T)
     }
 
-    return content as T
+    const existingPromise = jsonPromiseCache.get(url)
+    if (existingPromise) {
+        return existingPromise as Promise<T>
+    }
+
+    const promise = (async () => {
+        const response = await fetch(url, { headers: createHeaders() })
+        const content = await response.json()
+        jsonCache.set(url, content)
+        jsonCache.save()
+        return content
+    })()
+
+    promise.catch(() => jsonPromiseCache.delete(url))
+    jsonPromiseCache.set(url, promise)
+    return promise
 }
 
 export function formatFileSize(bytes: number) {
     return bytes >= 1_000 * 1024
         ? `${(bytes / 1024 / 1024).toFixed(2)} MB`
         : `${(bytes / 1024).toFixed(0)} KB`
+}
+
+function createHeaders(): Record<string, string> {
+    const headers: Record<string, string> = {
+        'User-Agent': 'tinylog-website',
+    }
+
+    if (process.env.GITHUB_TOKEN) {
+        headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
+    }
+
+    return headers
 }
