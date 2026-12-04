@@ -20,4 +20,4 @@ jobs:
       - name: Check Links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --include-fragments --max-concurrency 2 --accept '100..=103,200..=299,403,429' ${{ env.PAGES }}
+          args: --no-progress --include-fragments --max-concurrency 2 --accept '100..=103,200..=299,403' ${{ env.PAGES }}
