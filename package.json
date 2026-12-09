@@ -23,7 +23,7 @@
     "astro": "7.4.14",
     "bootstrap": "5.3.9",
     "bootstrap-icons": "1.13.2",
-    "cssnano": "10.0.1",
+    "cssnano": "10.0.2",
     "csv-parse": "7.0.3",
     "flat-cache": "6.1.23",
     "hastscript": "9.0.3",
