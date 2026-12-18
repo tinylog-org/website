@@ -38,7 +38,7 @@
   },
   "devDependencies": {
     "@cspell/dict-de-de": "4.1.5",
-    "@cspell/dict-java": "5.0.12",
+    "@cspell/dict-java": "5.0.13",
     "@eslint/eslintrc": "3.3.7",
     "@eslint/js": "10.0.1",
     "@stylistic/eslint-plugin": "6.1.0",
